@@ -1,0 +1,11 @@
+{
+  "name": "insta-pulse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Panel en vivo de tu canal de YouTube con avisos de me gusta, comentarios, suscriptores y metas de vistas",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": { "node": ">=18" }
+}

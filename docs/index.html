@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pulse</title>
+  <meta name="theme-color" content="#000000" />
+  <meta name="description" content="Monitor en vivo de tu canal de YouTube: suscriptores, me gusta, comentarios y metas de vistas." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wdth,wght@62.5,900&family=Barlow+Condensed:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='black'/><polygon points='16,3 28,10 28,22 16,29 4,22 4,10' fill='none' stroke='%23FF8A1E' stroke-width='3'/><circle cx='16' cy='16' r='4' fill='%23FF8A1E'/></svg>" />
+</head>
+<body>
+  <div class="scan" aria-hidden="true"></div>
+  <div class="stripe" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-hex" aria-hidden="true"></span>
+      <div>
+        <p class="brand-k">Monitor de canal</p>
+        <p class="brand-u"><img class="avatar" id="avatar" alt="" /><span id="username">…</span></p>
+      </div>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"><i></i><span>Conectando…</span></div>
+    <div class="top-actions">
+      <button class="btn" id="btn-alerts" aria-pressed="false">Activar avisos</button>
+      <button class="btn btn-solid" id="btn-connect">Conectar YouTube</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- A · Pantalla táctica -->
+    <section class="hero frame" aria-label="Suscriptores">
+      <span class="tag">Unidad 01 · Suscriptores</span>
+      <div class="hero-main">
+        <div>
+          <h1 class="title">Suscriptores</h1>
+          <div class="odo" id="odo-followers"></div>
+          <p class="hero-delta" id="followers-delta">Señal estable</p>
+        </div>
+        <div class="hero-side">
+          <p class="hud">Metas de suscriptores <b id="hero-level"></b></p>
+          <div class="hexes" id="hexes" aria-hidden="true"></div>
+          <dl class="readout">
+            <div><dt>Próxima meta</dt><dd id="hero-goal">—</dd></div>
+            <div><dt>Faltan</dt><dd id="hero-left">—</dd></div>
+            <div><dt>Tramo</dt><dd id="hero-pct">—</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="chart-wrap"><canvas id="chart" role="img" aria-label="Evolución de suscriptores en esta sesión"></canvas></div>
+    </section>
+
+    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"><span>Esperando señal ▸</span></div></div>
+
+    <section class="kpis" aria-label="Resumen de tus últimos videos">
+      <div class="kpi frame" data-kind="like"><p class="hud">Me gusta</p><div class="kpi-num" id="k-likes">—</div><canvas class="spark" data-key="likes"></canvas></div>
+      <div class="kpi frame" data-kind="comment"><p class="hud">Comentarios</p><div class="kpi-num" id="k-comments">—</div><canvas class="spark" data-key="comments"></canvas></div>
+      <div class="kpi frame" data-kind="view"><p class="hud">Vistas</p><div class="kpi-num" id="k-views">—</div><canvas class="spark" data-key="views"></canvas></div>
+      <div class="kpi frame" data-kind="eng"><p class="hud">Interacción media</p><div class="kpi-num" id="k-eng">—</div><canvas class="spark" data-key="engagement"></canvas></div>
+    </section>
+    <p class="note" id="kpi-note"></p>
+
+    <!-- B · Sincronización -->
+    <section class="sync" aria-labelledby="t-sync">
+      <header class="sec-head">
+        <h2 id="t-sync" class="title">Tasa de sincronía</h2>
+        <p class="hud">Porcentaje recorrido hacia la siguiente meta de cada logro</p>
+      </header>
+      <ul id="ach" class="ach-list"></ul>
+    </section>
+
+    <div class="cols">
+      <section class="frame panel" aria-labelledby="t-posts">
+        <span class="tag">Videos</span>
+        <h2 id="t-posts" class="sr-only">Videos</h2>
+        <ol id="posts" class="posts"></ol>
+      </section>
+      <aside class="frame panel feed-panel" aria-labelledby="t-feed">
+        <span class="tag">Registro</span>
+        <h2 id="t-feed" class="sr-only">Actividad en vivo</h2>
+        <div class="tabs" role="group" aria-label="Filtrar actividad">
+          <button data-f="all" class="on">Todo</button>
+          <button data-f="like">Me gusta</button>
+          <button data-f="comment">Comentarios</button>
+          <button data-f="milestone">Metas</button>
+        </div>
+        <ul id="feed" class="feed"></ul>
+        <p class="empty" id="feed-empty">Sin eventos. Cada me gusta, comentario y meta aparecerá aquí al instante.</p>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <!-- C · Alerta -->
+  <div class="alert" id="alert" aria-hidden="true">
+    <div class="alert-band"><span class="title">Alerta</span><span class="title">Alerta</span><span class="title">Alerta</span></div>
+    <div class="alert-body">
+      <p class="alert-k" id="alert-k">Patrón detectado</p>
+      <div class="alert-num title" id="alert-num">0</div>
+      <p class="alert-sub title" id="alert-sub">Vistas</p>
+      <div class="alert-bar"><i id="alert-bar"></i></div>
+      <p class="alert-meta" id="alert-meta"></p>
+    </div>
+    <div class="alert-band alert-band-b"><span class="title">Meta superada</span><span class="title">Meta superada</span><span class="title">Meta superada</span></div>
+  </div>
+
+  <dialog id="connect">
+    <form method="dialog" id="connect-form">
+      <h2 class="title">Conecta tu canal</h2>
+      <p>Pulse lee los datos públicos de tu canal con una clave de API gratuita de Google. La clave se guarda solo en este dispositivo y solo se envía a Google.</p>
+      <ol class="steps">
+        <li>Entra a <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud Console</a>, crea un proyecto (o elige uno) y pulsa <em>Habilitar</em> en <em>YouTube Data API v3</em>.</li>
+        <li>Ve a <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credenciales</a> → <em>Crear credenciales</em> → <em>Clave de API</em>.</li>
+        <li>Recomendado: en la clave, en <em>Restricciones de API</em> deja solo <em>YouTube Data API v3</em>, y en <em>Sitios web</em> agrega esta dirección.</li>
+        <li>Pega la clave y el @nombre de tu canal.</li>
+      </ol>
+      <label for="apikey">Clave de API</label>
+      <input id="apikey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" />
+      <label for="channel" style="margin-top:12px">Tu canal</label>
+      <input id="channel" type="text" autocomplete="off" spellcheck="false" placeholder="@tucanal o URL del canal" />
+      <p class="form-error" id="form-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="btn-disconnect">Usar modo demo</button>
+        <button type="button" class="btn" id="btn-cancel">Cancelar</button>
+        <button type="submit" class="btn btn-solid" id="btn-save">Conectar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
