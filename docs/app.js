@@ -485,8 +485,13 @@ const dlg = $('#connect');
 const resetView = () => { rows.clear(); postsEl.innerHTML = ''; achRows.clear(); waves.clear(); achEl.innerHTML = ''; startFollowers = null; firstSnap = true; histKey = null; };
 const openConnect = () => { if (dlg.open) dlg.close(); dlg.showModal(); $('#form-error').textContent = ''; { const c = Pulse.config(); if (c.channel && !$('#channel').value) $('#channel').value = c.channel; } if (!reduce) gsap.fromTo(dlg, { scaleY: .02 }, { scaleY: 1, duration: .25, ease: 'power3.out' }); };
 $('#btn-connect').addEventListener('click', openConnect);
-// En modo demo los videos no tienen enlace: tocarlos abre Conectar
-postsEl.addEventListener('click', (ev) => { if (ev.target.closest('a[href="#"]')) { ev.preventDefault(); openConnect(); } });
+// Toda la tarjeta del video se puede tocar; en modo demo no hay enlace y abre Conectar
+postsEl.addEventListener('click', (ev) => {
+  const row = ev.target.closest('.post'); if (!row) return;
+  const a = row.querySelector('a');
+  if (a.getAttribute('href') === '#') { ev.preventDefault(); openConnect(); }
+  else if (!ev.target.closest('a')) window.open(a.href, '_blank', 'noopener');
+});
 $('#btn-cancel').addEventListener('click', () => dlg.close());
 $('#connect-form').addEventListener('submit', async (ev) => {
   ev.preventDefault();
