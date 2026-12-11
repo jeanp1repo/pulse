@@ -1,5 +1,6 @@
 /* Guarda la interfaz para que abra rápido y sin internet. Cambia VERSION al publicar una versión nueva. */
-const VERSION = 'pulse-2026-12-11b';
+// Al publicar: sube ?v= en index.html y VERSION aquí, para que los celulares no usen archivos viejos.
+const VERSION = 'pulse-2026-12-11c';
 const SHELL = ['./', './index.html', './style.css', './engine.js', './app.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
