@@ -230,7 +230,9 @@ dialog input:focus { outline: none; box-shadow: 0 0 0 3px rgba(255, 138, 30, .3)
   .post-thumb { width: 72px; height: 40px; }
   .top-actions { width: 100%; }
   .top-actions .btn { flex: 1; }
-  .status { order: 3; width: 100%; margin: 0; }
+  .status { order: 3; width: 100%; margin: 0; align-items: flex-start; }
+  .status span { white-space: normal; }
+  .status i { margin-top: 3px; }
   .kpis { gap: 12px; }
   .kpi-num { font-size: 40px; }
   .readout dd { font-size: 18px; }

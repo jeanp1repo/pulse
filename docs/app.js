@@ -466,7 +466,10 @@ Pulse.on('status', (s) => {
   mode = s.mode;
   const el = $('#status'); el.dataset.mode = s.mode; el.querySelector('span').textContent = s.message;
   $('#btn-connect').textContent = s.mode === 'demo' ? 'Conectar YouTube' : 'Cambiar canal';
+  if (s.mode === 'live') { connecting = false; $('#apikey').value = ''; }
+  if (s.mode === 'error' && connecting) { connecting = false; openConnect(); $('#form-error').textContent = s.message; }
 });
+let connecting = false;
 Pulse.on('snapshot', applySnapshot);
 Pulse.on('history', (list) => {
   feed.innerHTML = '';
@@ -480,7 +483,10 @@ Pulse.start();
 /* ---------- Diálogo ---------- */
 const dlg = $('#connect');
 const resetView = () => { rows.clear(); postsEl.innerHTML = ''; achRows.clear(); waves.clear(); achEl.innerHTML = ''; startFollowers = null; firstSnap = true; histKey = null; };
-$('#btn-connect').addEventListener('click', () => { dlg.showModal(); $('#form-error').textContent = ''; { const c = Pulse.config(); if (c.channel && !$('#channel').value) $('#channel').value = c.channel; } if (!reduce) gsap.fromTo(dlg, { scaleY: .02 }, { scaleY: 1, duration: .25, ease: 'power3.out' }); });
+const openConnect = () => { if (dlg.open) dlg.close(); dlg.showModal(); $('#form-error').textContent = ''; { const c = Pulse.config(); if (c.channel && !$('#channel').value) $('#channel').value = c.channel; } if (!reduce) gsap.fromTo(dlg, { scaleY: .02 }, { scaleY: 1, duration: .25, ease: 'power3.out' }); };
+$('#btn-connect').addEventListener('click', openConnect);
+// En modo demo los videos no tienen enlace: tocarlos abre Conectar
+postsEl.addEventListener('click', (ev) => { if (ev.target.closest('a[href="#"]')) { ev.preventDefault(); openConnect(); } });
 $('#btn-cancel').addEventListener('click', () => dlg.close());
 $('#connect-form').addEventListener('submit', async (ev) => {
   ev.preventDefault();
@@ -490,8 +496,9 @@ $('#connect-form').addEventListener('submit', async (ev) => {
   if (!channel) { err.textContent = 'Escribe el @nombre o la URL de tu canal.'; $('#channel').focus(); return; }
   err.textContent = '';
   $('#btn-save').textContent = 'Conectando…';
-  $('#apikey').value = ''; $('#btn-save').textContent = 'Conectar';
+  $('#btn-save').textContent = 'Conectar';
   resetView(); dlg.close();
+  connecting = true;
   Pulse.connect(apiKey, channel);
 });
 $('#btn-disconnect').addEventListener('click', async () => {
